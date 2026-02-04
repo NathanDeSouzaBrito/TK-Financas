@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Organizador de Despesas Mensais</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-row">
+      <div class="title-group">
+        <h1>Organizador de Despesas Mensais</h1>
+        <p class="subtitle">Controle seu salário, gastos e sobra com clareza.</p>
+      </div>
+      <div class="theme-toggle">
+        <label class="checkbox">
+          <input type="checkbox" id="themeToggle" />
+          <span>Modo escuro</span>
+        </label>
+      </div>
+      <div class="header-actions">
+        <button id="exportDataBtn" class="btn">Exportar JSON</button>
+        <label class="btn" for="importFileInput" style="cursor:pointer;">Importar JSON</label>
+        <input type="file" id="importFileInput" accept="application/json" style="display:none" />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="welcomeCard" class="card welcome-card futuristic floating">
+      <div class="welcome-row">
+        <span class="welcome-icon" aria-hidden="true"></span>
+        <div class="welcome-text">
+          <h2>Saudações, senhor TK.</h2>
+          <p>Todos os sistemas prontos. Posso auxiliá-lo a planejar, registrar e visualizar suas finanças com precisão.</p>
+        </div>
+        <div class="welcome-actions">
+          <button id="dismissWelcome" class="btn" aria-label="Ocultar mensagem">Ocultar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card calendar">
+      <h2>Calendário</h2>
+      <div class="calendar-header">
+        <div class="clock">
+          <span id="currentDate">—</span>
+          <span class="clock-sep">•</span>
+          <span id="currentTime">—</span>
+        </div>
+        <div class="calendar-note">Baseado no mês selecionado acima.</div>
+      </div>
+      <div class="calendar-weekdays">
+        <div>Dom</div>
+        <div>Seg</div>
+        <div>Ter</div>
+        <div>Qua</div>
+        <div>Qui</div>
+        <div>Sex</div>
+        <div>Sáb</div>
+      </div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+    </section>
+
+    <section class="controls">
+      <div class="control-card">
+        <label for="monthPicker" class="field-label">Mês de referência</label>
+        <div class="month-control">
+          <span class="month-icon" aria-hidden="true"></span>
+          <input type="month" id="monthPicker" />
+        </div>
+        <p class="muted-note">Selecione o mês para visualizar salário, gastos e sobra.</p>
+      </div>
+      <div class="control-card">
+        <h2>Salário</h2>
+        <div class="salary-row">
+          <input type="number" id="salaryInput" placeholder="Valor do salário" min="0" step="0.01" />
+          <button id="saveSalaryBtn" class="btn primary">Salvar salário</button>
+        </div>
+        <label class="checkbox">
+          <input type="checkbox" id="applyForward" />
+          <span>Aplicar aos próximos 12 meses</span>
+        </label>
+        <p class="note" id="salaryNote">—</p>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card expense-card">
+        <h2>Adicionar Despesa</h2>
+        <form id="expenseForm" class="form-grid">
+          <div class="field">
+            <label for="expenseDesc">Descrição</label>
+            <input type="text" id="expenseDesc" placeholder="Ex.: Internet, Cinema, Cartão de Crédito" required />
+          </div>
+          <div class="field">
+            <label for="expenseCategory">Categoria</label>
+            <select id="expenseCategory" required>
+              <option value="contas">Contas</option>
+              <option value="lazer">Lazer</option>
+              <option value="cartao_credito">Cartão de Crédito</option>
+              <option value="investimentos">Investimentos</option>
+              <option value="trabalho">Trabalho</option>
+              <option value="familia">Família</option>
+              <option value="outros">Outros</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="expenseType">Tipo</label>
+            <select id="expenseType" required>
+              <option value="unica">Única</option>
+              <option value="parcelada">Parcelada</option>
+              <option value="recorrente">Recorrente</option>
+            </select>
+          </div>
+
+          <div class="field" id="valueField">
+            <label for="expenseValue">Valor</label>
+            <input type="number" id="expenseValue" min="0" step="0.01" placeholder="Ex.: 250.00" required />
+          </div>
+
+          <div class="field hidden" id="installmentsField">
+            <label for="installmentsCount">Nº de parcelas</label>
+            <input type="number" id="installmentsCount" min="2" step="1" placeholder="Ex.: 12" />
+          </div>
+
+          <div class="field hidden" id="recurringEndField">
+            <label for="recurringEnd">Fim (opcional)</label>
+            <input type="month" id="recurringEnd" />
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn primary">Adicionar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Resumo do Mês</h2>
+        <div class="summary">
+          <div class="summary-item">
+            <span>Salário</span>
+            <strong id="sumSalary">R$ 0,00</strong>
+          </div>
+          <div class="summary-item">
+            <span>Gastos</span>
+            <strong id="sumExpenses">R$ 0,00</strong>
+          </div>
+          <div class="summary-item">
+            <span>Sobra</span>
+            <strong id="sumRemaining">R$ 0,00</strong>
+          </div>
+        </div>
+        <canvas id="summaryChart" height="120"></canvas>
+      </div>
+    </section>
+
+        <section class="card">
+      <h2>Despesas do Mês</h2>
+      <table class="table" id="expensesTable">
+        <thead>
+          <tr>
+            <th>Descrição</th>
+            <th>Categoria</th>
+            <th>Tipo</th>
+            <th>Valor</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Gastos por Categoria</h2>
+      <canvas id="categoryChart" height="140"></canvas>
+    </section>
+
+
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>Feito para organização financeira pessoal — simples e profissional.</p>
+    </div>
+  </footer>
+
+  <!-- Modal de Eventos por Dia -->
+  <div id="eventModal" class="modal hidden" aria-hidden="true" role="dialog" aria-labelledby="eventModalTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="eventModalTitle">Eventos do dia</h3>
+        <button id="closeEventModal" class="btn">Fechar</button>
+      </div>
+      <p class="muted-note" id="eventModalDate">—</p>
+
+      <div id="eventList" class="event-list"></div>
+
+      <form id="eventForm" class="form-grid event-form">
+        <div class="field">
+          <label for="eventTitle">Título</label>
+          <input type="text" id="eventTitle" placeholder="Ex.: Vencimento Internet" required />
+        </div>
+        <div class="field">
+          <label for="eventCategory">Tipo</label>
+          <select id="eventCategory" required>
+            <option value="conta">Conta</option>
+            <option value="vencimento">Vencimento</option>
+            <option value="nota">Nota</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="eventTime">Hora (opcional)</label>
+          <input type="time" id="eventTime" />
+        </div>
+        <div class="field">
+          <label for="eventNote">Observações (opcional)</label>
+          <input type="text" id="eventNote" placeholder="Ex.: pagar via PIX" />
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn primary">Adicionar evento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
